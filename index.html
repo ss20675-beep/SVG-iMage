@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Interactive SVG Demo</title>
+<style>
+  /* page + svg sizing */
+  body { font-family: Arial, Helvetica, sans-serif; padding:20px; }
+  svg { width: 420px; display:block; margin: 0 auto; }
+
+  /* If your Illustrator classes exist, these keep the visual look */
+  .cls-1 { fill: #bf9d6b; }
+  .cls-2 { fill: #fff; }
+  .cls-3 { fill: none; stroke: #000; stroke-miterlimit: 10; }
+  .cls-4 { fill: red; }
+
+  /* interactive overlays (invisible but clickable) */
+  #interactiveCircle,
+  #interactiveInner {
+    cursor: pointer;
+    pointer-events: all; /* ensure clicks are received even if fill is transparent */
+  }
+
+  /* message text appearance */
+  #messageText {
+    font-size: 18px;
+    fill: #000;
+    text-anchor: middle;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<h2 style="text-align:center">Interactive Comic by Seidu</h2>
+
+<!-- INLINE SVG (your Illustrator export adapted) -->
+<svg id="mySVG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 462.7 463.87" role="img" aria-label="Interactive artwork">
+  <defs>
+    <style>
+      /* keep Illustrator-like classes in case */
+      .cls-1 { fill: #bf9d6b; }
+      .cls-2 { fill: #fff; }
+      .cls-3 { fill: none; stroke: #000; stroke-miterlimit: 10; }
+      .cls-4 { fill: red; }
+    </style>
+  </defs>
+
+  <!-- ORIGINAL Illustrator shapes (visual) -->
+  <g>
+    <!-- give the main Illustrator path an id so we can change its fill -->
+    <path id="bigPath" class="cls-1" d="M231.35,462.58c-61.66,0-119.63-24.01-163.24-67.61C24.51,351.37.5,293.4.5,231.73S24.51,112.1,68.11,68.5C111.72,24.9,169.69.88,231.35.88s119.63,24.01,163.23,67.61,67.61,101.57,67.61,163.23-24.01,119.63-67.61,163.24c-43.6,43.6-101.57,67.61-163.23,67.61Z"/>
+    <path d="M231.35,1.38c31.1,0,61.26,6.09,89.66,18.1,27.43,11.6,52.06,28.21,73.22,49.37s37.76,45.79,49.37,73.22c12.01,28.4,18.1,58.56,18.1,89.66s-6.09,61.26-18.1,89.66c-11.6,27.43-28.21,52.06-49.37,73.22-21.16,21.16-45.79,37.76-73.22,49.37-28.4,12.01-58.56,18.1-89.66,18.1s-61.26-6.09-89.66-18.1c-27.43-11.6-52.06-28.21-73.22-49.37-21.16-21.16-37.76-45.79-49.37-73.22C7.09,293,1,262.83,1,231.73s6.09-61.26,18.1-89.66c11.6-27.43,28.21-52.06,49.37-73.22,21.16-21.16,45.79-37.76,73.22-49.37C170.09,7.47,200.25,1.38,231.35,1.38M231.35.38C103.58.38,0,103.96,0,231.73s103.58,231.35,231.35,231.35,231.35-103.58,231.35-231.35S359.12.38,231.35.38h0Z"/>
+  </g>
+
+  <g>
+    <!-- original white circle visual -->
+    <path class="cls-2" d="M172.62,214.96c-22.26,0-40.37-18.11-40.37-40.37s18.11-40.37,40.37-40.37,40.37,18.11,40.37,40.37-18.11,40.37-40.37,40.37Z"/>
+    <path d="M172.62,134.72c21.99,0,39.87,17.89,39.87,39.87s-17.89,39.87-39.87,39.87-39.87-17.89-39.87-39.87,17.89-39.87,39.87-39.87M172.62,133.72c-22.57,0-40.87,18.3-40.87,40.87s18.3,40.87,40.87,40.87,40.87-18.3,40.87-40.87-18.3-40.87-40.87-40.87h0Z"/>
+  </g>
+
+  <!-- decorative lines -->
+  <path class="cls-3" d="M201.47,144.67c50.37-39.59,105.22-73.46,163.18-100.78"/>
+  <path class="cls-3" d="M209.05,189.37c79.39-25.26,164.66-31.83,246.99-19.04"/>
+  <path class="cls-3" d="M188.81,210.01c47.9,9.57,81.92,24.75,121.83,53.41,40.87,29.34,84.3,55.12,129.63,76.95"/>
+  <path class="cls-3" d="M166.84,213.16c4.55,85.56,22.39,170.4,52.68,250.54"/>
+  <path class="cls-3" d="M132.03,188.92c-21.56,78.42-28.59,160.81-20.62,241.75"/>
+  <path class="cls-3" d="M133.87,157.03c-52.7,26.48-98.18,67.16-130.35,116.6"/>
+  <path class="cls-3" d="M152.12,137.6c-35.96-13.28-71.92-26.56-107.88-39.85"/>
+  <path class="cls-3" d="M175.78,133.68c4.25-47.57,20.91-93.98,47.88-133.4"/>
+
+  <path class="cls-4" d="M255.56,59.03c1.93,0,1.93-3,0-3s-1.93,3,0,3h0Z"/>
+
+  <!-- MESSAGE TEXT (initially hidden) -->
+  <text id="messageText" x="231.35" y="440" visibility="hidden"> </text>
+
+  <!-- INVISIBLE interactive overlays placed ON TOP of the Illustrator visuals -->
+  <!-- Big overlay circle (handles color toggling reliably) -->
+  <circle id="interactiveCircle"
+          cx="231.35" cy="231.73" r="231.35"
+          fill="transparent" stroke="none" />
+
+  <!-- Inner overlay positioned over the white area -->
+  <circle id="interactiveInner"
+          cx="172.62" cy="174.59" r="40.37"
+          fill="transparent" stroke="none" />
+</svg>
+
+<script>
+/* Script: runs after DOM load and targets inline SVG elements */
+document.addEventListener('DOMContentLoaded', () => {
+  const interactive = document.getElementById('interactiveCircle');
+  const inner = document.getElementById('interactiveInner');
+  const bigPath = document.getElementById('bigPath');   // Illustrator visual path
+  const msg = document.getElementById('messageText');
+
+  if (!interactive || !inner || !bigPath || !msg) {
+    console.error('Missing SVG elements — check IDs.');
+    return;
+  }
+
+  // Toggle big illustrator path between red and green
+  const colors = ['red', 'green'];
+  let idx = 0;
+  interactive.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const color = colors[idx];
+    // change Illustrator visual path fill so user sees the color
+    bigPath.setAttribute('fill', color);
+    // also set the transparent overlay fill (optional visual feedback)
+    interactive.setAttribute('fill', 'transparent');
+    idx = (idx + 1) % colors.length;
+    console.log('Big clicked — new color:', color);
+  });
+
+  // Show text inside the SVG when the inner white area is clicked
+  inner.addEventListener('click', (e) => {
+    e.stopPropagation();
+    msg.textContent = 'You have clicked the image';
+    msg.setAttribute('visibility', 'visible');
+
+    // Optional: hide after 3.5 seconds
+    clearTimeout(window._hideMessageTimeout);
+    window._hideMessageTimeout = setTimeout(() => {
+      msg.textContent = '';
+      msg.setAttribute('visibility', 'hidden');
+    }, 3500);
+
+    console.log('Inner clicked — message shown');
+  });
+});
+</script>
+
+</body>
+</html>
